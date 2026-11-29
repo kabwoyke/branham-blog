@@ -36,6 +36,8 @@ class Settings extends Component
 
     public string $about_content = '';
 
+    public string $narris_url = '';
+
     /** True when another tab or session saved settings since this form was loaded. */
     public bool $hasNewerSettings = false;
 
@@ -77,6 +79,7 @@ class Settings extends Component
             'contact_email' => ['required', 'email', 'max:255'],
             'contact_phone' => ['nullable', 'string', 'max:30'],
             'about_content' => ['required', 'string'],
+            'narris_url' => ['nullable', 'url:https,http', 'max:255'],
         ];
 
         foreach (array_keys(SocialLinks::PROFILES) as $key) {
@@ -91,7 +94,10 @@ class Settings extends Component
      */
     protected function messages(): array
     {
-        $messages = ['about_content.required' => 'The About page needs some text.'];
+        $messages = [
+            'about_content.required' => 'The About page needs some text.',
+            'narris_url.url' => 'Enter the full Narris International address, starting with https://.',
+        ];
 
         foreach (SocialLinks::PROFILES as $key => $profile) {
             $messages["{$key}.url"] = "Enter the full {$profile['label']} address, starting with https://.";
@@ -102,7 +108,7 @@ class Settings extends Component
 
     public function save(): void
     {
-        foreach (array_keys(SocialLinks::PROFILES) as $key) {
+        foreach ([...array_keys(SocialLinks::PROFILES), 'narris_url'] as $key) {
             $this->{$key} = trim($this->{$key});
         }
 

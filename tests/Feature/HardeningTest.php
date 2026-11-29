@@ -60,7 +60,7 @@ class HardeningTest extends TestCase
 
         (new DatabaseSeeder)->setContainer($this->app)->run();
 
-        $this->assertSame(0, Article::count());
+        $this->assertSame([Article::STORY_SLUG], Article::pluck('slug')->all());
     }
 
     public function test_public_path_can_be_overridden_for_shared_hosting(): void

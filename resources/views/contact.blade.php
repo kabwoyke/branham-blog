@@ -1,5 +1,12 @@
 <x-layouts.app title="Contact" description="Get in touch with Branham Samwel.">
-    <x-page-header eyebrow="Get in touch" title="Contact" intro="Questions, ideas or a conversation worth having. Send a message and you will get a reply by email." />
+    <header class="border-b border-muted/15 bg-gradient-to-b from-brand/[0.07] to-transparent">
+        <div class="mx-auto max-w-6xl animate-fade-up px-4 pb-10 pt-14 sm:px-6 sm:pb-12 sm:pt-16">
+            <blockquote class="max-w-3xl text-2xl font-semibold leading-snug text-ink sm:text-3xl">
+                <p>&ldquo;Sometimes it&rsquo;s the very people who no one imagines anything of, who do the things that no one can imagine.&rdquo;</p>
+            </blockquote>
+            <h1 class="eyebrow mt-6">Get in touch</h1>
+        </div>
+    </header>
 
     <section class="mx-auto grid max-w-6xl gap-12 px-4 pt-12 sm:px-6 lg:grid-cols-[1fr_20rem]">
         <div>

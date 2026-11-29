@@ -30,7 +30,7 @@ class PackageForHostinger extends Command
      */
     private const DEV_ONLY = [
         '.ai', '.claude', '.github', '.mcp.json', '.editorconfig', '.gitattributes', '.gitignore', '.npmrc',
-        'AGENTS.md', 'CLAUDE.md', 'boost.json', 'blog-website-requirements.md', 'phpunit.xml',
+        'AGENTS.md', 'CLAUDE.md', 'boost.json', 'edits', 'blog-website-requirements.md', 'phpunit.xml',
         'package.json', 'package-lock.json', 'vite.config.js', 'tests', 'resources/css', 'resources/js',
         'public/hot', 'public/storage', 'public/fonts-manifest.dev.json',
     ];

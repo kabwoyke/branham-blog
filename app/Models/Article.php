@@ -32,6 +32,9 @@ class Article extends Model
 
     private const WORDS_PER_MINUTE = 200;
 
+    /** Slug of the author's personal story, linked from the About page. */
+    public const STORY_SLUG = 'my-story';
+
     protected static function booted(): void
     {
         $forgetSitemap = fn () => Cache::forget('sitemap-xml');

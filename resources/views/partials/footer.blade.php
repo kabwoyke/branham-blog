@@ -36,7 +36,8 @@
         </nav>
 
         <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-white">Get new articles by email</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-white">Subscribe to my notes</p>
+            <p class="mt-2 max-w-md text-sm">Thoughtful questions, unusual connections and independent perspectives. You&rsquo;re welcome to read along.</p>
             <div class="mt-4 max-w-md rounded-xl bg-paper p-4 text-ink">
                 <livewire:newsletter.signup location="footer" />
             </div>

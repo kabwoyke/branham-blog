@@ -218,6 +218,37 @@ class PublicSiteTest extends TestCase
             ->assertDontSee('<script>bad()', false);
     }
 
+    public function test_about_page_links_to_the_published_story_and_narris_international(): void
+    {
+        Article::factory()->create(['slug' => Article::STORY_SLUG, 'title' => 'My story']);
+        Setting::set('narris_url', 'https://narris.example.test');
+
+        $this->get(route('about'))
+            ->assertOk()
+            ->assertSee('branham-speaking-600.webp')
+            ->assertSee('Read my story')
+            ->assertSee(route('articles.show', Article::STORY_SLUG))
+            ->assertSee('Explore Narris International')
+            ->assertSee('https://narris.example.test');
+    }
+
+    public function test_about_page_hides_story_button_until_the_story_is_published(): void
+    {
+        Article::factory()->draft()->create(['slug' => Article::STORY_SLUG]);
+
+        $this->get(route('about'))
+            ->assertOk()
+            ->assertDontSee('Read my story')
+            ->assertDontSee('Explore Narris International');
+    }
+
+    public function test_contact_page_leads_with_the_quote_and_get_in_touch_heading(): void
+    {
+        $this->get(route('contact'))
+            ->assertOk()
+            ->assertSeeInOrder(['no one can imagine', '<h1 class="eyebrow mt-6">Get in touch</h1>'], false);
+    }
+
     public function test_footer_shows_contact_details_from_settings(): void
     {
         Setting::set('contact_email', 'hello@example.test');

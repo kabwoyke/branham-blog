@@ -7,6 +7,13 @@ use Illuminate\Database\Seeder;
 
 class SettingSeeder extends Seeder
 {
+    public const ABOUT_CONTENT = "I began my Bachelors in civil engineering after high school, eventually discovered that it wasn't the direction I wanted to pursue. I found a different path through business analysis, independent learning, and my growing interest in how the world works.\n\n"
+        ."Today, I'm a business analyst, social researcher, writer and entrepreneur. I'm also building Narris International, a global brand consultancy through which I want to turn informed perspectives into meaningful work for businesses and organizations.\n\n"
+        ."But my curiosity extends far beyond branding. The future is largely unpredictable, almost painfully so, but there's real value in anticipating for it.\n\n"
+        .'This website is a home for all of it.';
+
+    public const NARRIS_URL = 'https://narrisinternational.com';
+
     /**
      * Defaults are only written when a key does not exist yet, so re-seeding never overwrites admin edits.
      *
@@ -22,7 +29,8 @@ class SettingSeeder extends Seeder
         'instagram_url' => '',
         'tiktok_url' => '',
         'facebook_url' => '',
-        'about_content' => "Branham Samwel is a business analyst and social researcher.\n\nThis space is for his own thinking: observations from everyday life, what they could mean for society and for business, and where emerging patterns might lead.\n\nThe future is largely unpredictable, but there is real value in anticipating it.",
+        'about_content' => self::ABOUT_CONTENT,
+        'narris_url' => self::NARRIS_URL,
     ];
 
     public function run(): void

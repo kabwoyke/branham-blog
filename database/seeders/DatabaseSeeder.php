@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
             CategorySeeder::class,
             SettingSeeder::class,
+            MyStorySeeder::class,
         ]);
 
         if (! app()->isProduction()) {

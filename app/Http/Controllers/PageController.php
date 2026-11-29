@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
 use App\Models\Setting;
 use App\Support\Markdown;
 use App\Support\SocialLinks;
@@ -11,9 +12,13 @@ class PageController extends Controller
 {
     public function about(): View
     {
+        $hasPublishedStory = Article::published()->where('slug', Article::STORY_SLUG)->exists();
+
         return view('about', [
             'content' => Markdown::toHtml(Setting::get('about_content', '')),
             'tagline' => Setting::get('tagline'),
+            'storyUrl' => $hasPublishedStory ? route('articles.show', Article::STORY_SLUG) : null,
+            'narrisUrl' => Setting::get('narris_url') ?: null,
         ]);
     }
 

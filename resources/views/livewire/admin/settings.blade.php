@@ -41,6 +41,8 @@
 
         <x-admin.markdown-editor label="About page content" model="about_content" />
 
+        <x-admin.input label="Narris International website" name="narris_url" type="url" wire:model="narris_url" placeholder="https://narrisinternational.com" hint="Used by the 'Explore Narris International' button on the About page. Leave empty to hide the button." />
+
         <button type="submit" wire:loading.attr="disabled" wire:target="save" class="rounded-lg bg-brand px-5 py-3 shadow-sm text-sm font-medium text-white hover:bg-brand/90 disabled:opacity-60">
             <span wire:loading.remove wire:target="save">Save settings</span>
             <span wire:loading wire:target="save">Saving…</span>

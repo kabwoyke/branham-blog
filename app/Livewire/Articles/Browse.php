@@ -83,7 +83,7 @@ class Browse extends Component
             ->appends(array_filter(['q' => trim($this->search) ?: null, 'type' => $type?->value]));
 
         $heading = $this->category?->name ?? 'Articles';
-        $intro = $this->category?->description ?? 'Observations, perspectives and predictions on society, business and the future.';
+        $intro = $this->category?->description ?? 'Look more closely, hidden patterns and ideas begin to emerge.';
 
         return view('livewire.articles.browse', [
             'articles' => $articles,
