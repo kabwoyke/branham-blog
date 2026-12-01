@@ -39,6 +39,8 @@ Route::prefix('newsletter')->name('newsletter.')->group(function () {
     Route::post('unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])->name('unsubscribe.destroy');
 });
 
+
+
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('login', Login::class)->middleware('guest')->name('login');
 
