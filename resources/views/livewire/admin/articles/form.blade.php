@@ -17,14 +17,7 @@
                     <p class="mt-1 text-xs text-muted">Upload an image or link to one that is already online, then choose where it goes: at the cursor in the body, or in any section of the article. The caption is optional.</p>
                 </div>
 
-                <div role="radiogroup" aria-label="Image source" class="inline-flex rounded-lg border border-muted/30 bg-white p-0.5 text-xs font-semibold">
-                    @foreach (['upload' => 'Upload a file', 'link' => 'Link to an online image'] as $sourceValue => $sourceLabel)
-                        <label @class(['cursor-pointer rounded-md px-3 py-1.5 transition-colors', 'bg-brand text-white' => $bodyImageSource === $sourceValue, 'text-muted hover:text-brand' => $bodyImageSource !== $sourceValue])>
-                            <input type="radio" wire:model.live="bodyImageSource" value="{{ $sourceValue }}" class="sr-only">
-                            {{ $sourceLabel }}
-                        </label>
-                    @endforeach
-                </div>
+                <x-admin.image-source name="bodyImageSource" label="Supporting image source" :value="$bodyImageSource" />
 
                 @if ($bodyImageSource === 'upload')
                     @if ($bodyImage)
@@ -34,37 +27,7 @@
 
                     <x-admin.input label="Image" name="bodyImage" type="file" wire:key="body-image-{{ $imageInputVersion }}" wire:model="bodyImage" accept="image/jpeg,image/png,image/webp" hint="JPG, PNG or WebP, up to 5 MB. Resized to 1600 px wide." />
                 @else
-                    <div
-                        x-data="{
-                            state: 'empty',
-                            get url() { return ($wire.bodyImageUrl || '').trim() },
-                            get isWebAddress() { return /^https?:\/\/[^\s]+$/i.test(this.url) },
-                            refresh() { this.state = this.url === '' ? 'empty' : (this.isWebAddress ? 'loading' : 'invalid') },
-                        }"
-                        x-init="refresh(); $watch('url', () => refresh())"
-                    >
-                        <x-admin.input label="Image address" name="bodyImageUrl" type="url" wire:model="bodyImageUrl" placeholder="https://example.com/photo.jpg" hint="Right-click an image online and choose “Copy image address”. Only link to images you have permission to use." />
-
-                        <div x-cloak x-show="state !== 'empty'" class="mt-3" aria-live="polite">
-                            <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Preview</p>
-                            <div class="flex min-h-24 items-center justify-center overflow-hidden rounded-lg border border-dashed border-muted/40 bg-paper p-2">
-                                <template x-if="isWebAddress">
-                                    <img
-                                        x-bind:src="url"
-                                        x-show="state === 'loaded'"
-                                        x-on:load="state = 'loaded'"
-                                        x-on:error="state = 'failed'"
-                                        alt="Preview of the linked image"
-                                        class="max-h-56 rounded"
-                                        referrerpolicy="no-referrer"
-                                    >
-                                </template>
-                                <p x-show="state === 'loading'" class="text-sm text-muted">Loading preview…</p>
-                                <p x-show="state === 'invalid'" class="text-sm text-red-700">Enter a full address starting with https://</p>
-                                <p x-show="state === 'failed'" class="text-sm text-red-700">This address did not load as an image. Check that it points to the image itself (often ending in .jpg, .png or .webp), not to a web page.</p>
-                            </div>
-                        </div>
-                    </div>
+                    <x-admin.linked-image name="bodyImageUrl" />
                 @endif
                 <x-admin.input label="Alt text" name="bodyImageAlt" wire:model="bodyImageAlt" hint="Describe the image for people using screen readers." />
                 <x-admin.input label="Caption (optional)" name="bodyImageCaption" wire:model="bodyImageCaption" />
@@ -135,10 +98,10 @@
                 <h2 id="image-heading" class="font-sans text-sm font-semibold uppercase tracking-wide">Featured image</h2>
 
                 @if ($image)
-                    <img src="{{ $image->temporaryUrl() }}" alt="Preview of the selected image" class="w-full">
+                    <img src="{{ $image->temporaryUrl() }}" alt="Preview of the selected image" class="mx-auto max-h-56 rounded-lg">
                     <button type="button" wire:click="clearImage" class="text-sm text-red-700 hover:underline">Remove selected image</button>
                 @elseif ($article?->featured_image && ! $removeImage)
-                    <img src="{{ $article->featured_image_url }}" alt="{{ $article->featured_image_alt }}" class="w-full">
+                    <img src="{{ $article->featured_image_url }}" alt="{{ $article->featured_image_alt }}" class="mx-auto max-h-56 rounded-lg">
                     <button type="button" wire:click="$set('removeImage', true)" wire:confirm="Remove this image? It is deleted when you save the article." class="text-sm text-red-700 hover:underline">Remove current image</button>
                 @elseif ($article?->featured_image && $removeImage)
                     <p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-900" role="status">
@@ -147,7 +110,13 @@
                     </p>
                 @endif
 
-                <x-admin.input label="Upload image" name="image" type="file" wire:key="image-{{ $imageInputVersion }}" wire:model="image" accept="image/jpeg,image/png,image/webp" hint="JPG, PNG or WebP, up to 5 MB. Resized to 1600 px wide." />
+                <x-admin.image-source name="imageSource" label="Featured image source" link-label="Paste a link" :value="$imageSource" />
+
+                @if ($imageSource === 'upload')
+                    <x-admin.input label="Upload image" name="image" type="file" wire:key="image-{{ $imageInputVersion }}" wire:model="image" accept="image/jpeg,image/png,image/webp" hint="JPG, PNG or WebP, up to 5 MB. Resized to 1600 px wide." />
+                @else
+                    <x-admin.linked-image name="imageUrl" wire:key="image-link" />
+                @endif
                 <x-admin.input label="Alt text" name="featured_image_alt" wire:model="featured_image_alt" hint="Describe the image for people using screen readers. Required when there is an image." />
             </section>
 

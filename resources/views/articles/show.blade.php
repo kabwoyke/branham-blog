@@ -86,6 +86,7 @@
                     width="1200"
                     height="675"
                     fetchpriority="high"
+                    referrerpolicy="no-referrer"
                     decoding="async"
                     class="aspect-video w-full rounded-2xl object-cover"
                 >
@@ -160,7 +161,7 @@
         @endif
 
         <aside data-reveal class="mt-10 rounded-2xl bg-brand/10 p-6 sm:p-8" aria-labelledby="article-newsletter-heading">
-            <h2 id="article-newsletter-heading" class="text-lg font-bold">Subscribe to my notes</h2>
+            <h2 id="article-newsletter-heading" class="text-lg font-bold">Stay in the Loop</h2>
             <p class="mt-2 text-muted">Do you enjoy thoughtful questions, unusual connections, and independent perspectives on the world around us? You&rsquo;re welcome to read along.</p>
             <div class="mt-4">
                 <livewire:newsletter.signup location="article" />

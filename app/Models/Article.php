@@ -18,7 +18,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'user_id', 'category_id', 'title', 'slug', 'excerpt', 'body', 'type', 'featured_image',
@@ -77,7 +76,7 @@ class Article extends Model
     protected function featuredImageUrl(): Attribute
     {
         return Attribute::get(
-            fn (): ?string => $this->featured_image ? Storage::disk(ImageStore::DISK)->url($this->featured_image) : null
+            fn (): ?string => $this->featured_image ? ImageStore::url($this->featured_image) : null
         );
     }
 

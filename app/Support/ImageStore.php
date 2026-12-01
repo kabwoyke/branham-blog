@@ -50,9 +50,22 @@ class ImageStore
         return $path;
     }
 
+    /**
+     * Whether the image is hosted elsewhere, rather than stored on the public disk.
+     */
+    public static function isLink(string $image): bool
+    {
+        return Str::startsWith(Str::lower($image), ['http://', 'https://']);
+    }
+
+    public static function url(string $image): string
+    {
+        return self::isLink($image) ? $image : Storage::disk(self::DISK)->url($image);
+    }
+
     public static function delete(?string $path): void
     {
-        if ($path) {
+        if ($path && ! self::isLink($path)) {
             Storage::disk(self::DISK)->delete($path);
         }
     }

@@ -15,10 +15,10 @@ class PageController extends Controller
         $hasPublishedStory = Article::published()->where('slug', Article::STORY_SLUG)->exists();
 
         return view('about', [
-            'content' => Markdown::toHtml(Setting::get('about_content', '')),
+            'content' => Markdown::toHtml(Setting::get('about_content') ?: Setting::DEFAULT_ABOUT_CONTENT),
             'tagline' => Setting::get('tagline'),
             'storyUrl' => $hasPublishedStory ? route('articles.show', Article::STORY_SLUG) : null,
-            'narrisUrl' => Setting::get('narris_url') ?: null,
+            'narrisUrl' => Setting::get('narris_url', Setting::DEFAULT_NARRIS_URL) ?: null,
         ]);
     }
 

@@ -130,6 +130,13 @@ class AdminScreensTest extends TestCase
         $this->assertSame('https://www.linkedin.com/in/example', Setting::get('linkedin_url'));
     }
 
+    public function test_settings_form_starts_from_the_default_about_page(): void
+    {
+        Livewire::test(Settings::class)
+            ->assertSet('about_content', Setting::DEFAULT_ABOUT_CONTENT)
+            ->assertSet('narris_url', Setting::DEFAULT_NARRIS_URL);
+    }
+
     public function test_settings_validate_email_and_linkedin_url(): void
     {
         Livewire::test(Settings::class)

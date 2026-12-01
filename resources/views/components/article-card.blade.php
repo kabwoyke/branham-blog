@@ -10,6 +10,7 @@
                 height="450"
                 loading="lazy"
                 decoding="async"
+                referrerpolicy="no-referrer"
                 class="aspect-video w-full object-cover transition duration-500 group-hover:scale-[1.03]"
             >
         @else

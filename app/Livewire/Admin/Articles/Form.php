@@ -52,6 +52,13 @@ class Form extends Component
 
     public ?TemporaryUploadedFile $image = null;
 
+    /**
+     * Where a new featured image comes from: "upload" (stored on the public disk) or "link" (an image already online).
+     */
+    public string $imageSource = 'upload';
+
+    public string $imageUrl = '';
+
     public string $featured_image_alt = '';
 
     public bool $removeImage = false;
@@ -121,6 +128,18 @@ class Form extends Component
 
             throw $exception;
         }
+    }
+
+    public function updatedImageSource(): void
+    {
+        $this->reset('image', 'imageUrl');
+        $this->resetErrorBag(['image', 'imageUrl']);
+        $this->imageInputVersion++;
+    }
+
+    public function updatedImageUrl(string $value): void
+    {
+        $this->imageUrl = trim($value);
     }
 
     /**
@@ -246,7 +265,7 @@ class Form extends Component
      */
     protected function rules(): array
     {
-        $hasImage = $this->image !== null || ($this->article?->featured_image && ! $this->removeImage);
+        $hasImage = $this->image !== null || $this->imageUrl !== '' || ($this->article?->featured_image && ! $this->removeImage);
 
         return [
             'title' => ['required', 'string', 'max:255'],
@@ -271,6 +290,8 @@ class Form extends Component
             'meta_title' => ['nullable', 'string', 'max:70'],
             'meta_description' => ['nullable', 'string', 'max:160'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'imageSource' => ['required', 'in:upload,link'],
+            'imageUrl' => ['nullable', 'string', 'max:2048', 'url:http,https', 'not_regex:/\s/'],
             'featured_image_alt' => [Rule::requiredIf($hasImage), 'nullable', 'string', 'max:255'],
         ];
     }
@@ -281,6 +302,9 @@ class Form extends Component
     protected function messages(): array
     {
         return [
+            'imageUrl.url' => 'Enter a full image address starting with https://.',
+            'imageUrl.not_regex' => 'The image address cannot contain spaces.',
+            'imageUrl.max' => 'The image address is too long.',
             'featured_image_alt.required' => 'Describe the image in the alt text field.',
             'slug.regex' => 'Use lowercase letters, numbers and single hyphens only.',
         ];
@@ -346,9 +370,9 @@ class Form extends Component
 
     private function applyImage(Article $article): void
     {
-        if ($this->image) {
+        if ($this->image || $this->imageUrl !== '') {
             ImageStore::delete($article->featured_image);
-            $article->featured_image = ImageStore::store($this->image);
+            $article->featured_image = $this->image ? ImageStore::store($this->image) : $this->imageUrl;
             $article->featured_image_alt = $this->featured_image_alt;
 
             return;

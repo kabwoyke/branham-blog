@@ -13,6 +13,14 @@
             @if ($tagline)
                 <p class="mt-3 max-w-xs text-sm">{{ $tagline }}</p>
             @endif
+            <img
+                src="{{ asset('images/branham/branham-casual-600.webp') }}"
+                width="600"
+                height="800"
+                alt="Branham Samwel smiling and giving a thumbs up on a staircase"
+                loading="lazy"
+                class="mt-6 aspect-[3/4] w-40 rounded-2xl object-cover"
+            >
         </div>
 
         <nav aria-label="Footer">
@@ -36,7 +44,7 @@
         </nav>
 
         <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-white">Subscribe to my notes</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-white">Stay in the Loop</p>
             <p class="mt-2 max-w-md text-sm">Thoughtful questions, unusual connections and independent perspectives. You&rsquo;re welcome to read along.</p>
             <div class="mt-4 max-w-md rounded-xl bg-paper p-4 text-ink">
                 <livewire:newsletter.signup location="footer" />

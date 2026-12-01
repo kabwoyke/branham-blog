@@ -15,12 +15,11 @@ class HomeController extends Controller
             ->featured()
             ->with(['category', 'author'])
             ->latest('published_at')
-            ->limit(3)
-            ->get();
+            ->first();
 
         $latest = Article::published()
             ->with(['category', 'author'])
-            ->whereNotIn('id', $featured->pluck('id'))
+            ->when($featured, fn ($query, Article $article) => $query->whereKeyNot($article->id))
             ->latest('published_at')
             ->limit(6)
             ->get();

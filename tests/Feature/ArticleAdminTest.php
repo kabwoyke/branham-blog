@@ -165,6 +165,85 @@ class ArticleAdminTest extends TestCase
         $this->assertLessThanOrEqual(1600, getimagesizefromstring(Storage::disk('public')->get($article->featured_image))[0]);
     }
 
+    public function test_featured_image_can_link_to_an_online_image(): void
+    {
+        Storage::fake('public');
+        $address = 'https://images.example.com/photo.jpg?signature='.str_repeat('a', 400);
+
+        $this->fillForm()
+            ->set('imageSource', 'link')
+            ->set('imageUrl', "  {$address} ")
+            ->call('save')
+            ->assertHasErrors('featured_image_alt')
+            ->set('featured_image_alt', 'A busy street at dusk')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $article = Article::firstOrFail();
+        $this->assertSame($address, $article->featured_image);
+        $this->assertSame($address, $article->featured_image_url);
+        $this->assertCount(0, Storage::disk('public')->allFiles());
+    }
+
+    public function test_featured_image_link_must_be_a_web_address(): void
+    {
+        foreach (['javascript:alert(1)', 'ftp://example.com/a.png', 'example.com/a.png', 'https://example.com/my photo.png', 'https://example.com/'.str_repeat('a', 2048)] as $address) {
+            $this->fillForm()
+                ->set('imageSource', 'link')
+                ->set('imageUrl', $address)
+                ->set('featured_image_alt', 'Alt')
+                ->call('save')
+                ->assertHasErrors('imageUrl');
+        }
+
+        $this->assertSame(0, Article::count());
+    }
+
+    public function test_linked_featured_image_replaces_the_upload_and_can_be_removed(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('articles/old.webp', 'image');
+        $article = Article::factory()->for($this->category)->create(['featured_image' => 'articles/old.webp', 'featured_image_alt' => 'Alt']);
+
+        Livewire::test(Form::class, ['article' => $article])
+            ->set('imageSource', 'link')
+            ->set('imageUrl', 'https://images.example.com/new.jpg')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame('https://images.example.com/new.jpg', $article->fresh()->featured_image);
+        Storage::disk('public')->assertMissing('articles/old.webp');
+
+        Livewire::test(Form::class, ['article' => $article->fresh()])
+            ->set('title', 'Edited title')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame('https://images.example.com/new.jpg', $article->fresh()->featured_image);
+
+        Livewire::test(Form::class, ['article' => $article->fresh()])
+            ->set('removeImage', true)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertNull($article->fresh()->featured_image);
+    }
+
+    public function test_switching_the_featured_image_source_discards_the_other_choice(): void
+    {
+        Storage::fake('public');
+
+        $this->fillForm()
+            ->set('imageSource', 'link')
+            ->set('imageUrl', 'https://images.example.com/new.jpg')
+            ->set('imageSource', 'upload')
+            ->assertSet('imageUrl', '')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertNull(Article::firstOrFail()->featured_image);
+    }
+
     public function test_selected_images_can_be_removed_before_saving(): void
     {
         Storage::fake('public');
@@ -327,6 +406,7 @@ class ArticleAdminTest extends TestCase
             ->assertSee('Loading preview…')
             ->assertSee('did not load as an image')
             ->assertSee('Images in this article')
+            ->assertSee('Image size while writing')
             ->assertSee('Missing alt text');
     }
 

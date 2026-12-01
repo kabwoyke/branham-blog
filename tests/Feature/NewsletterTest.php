@@ -31,6 +31,7 @@ class NewsletterTest extends TestCase
             ->set('email', 'Reader@Example.test')
             ->call('subscribe')
             ->assertHasNoErrors()
+            ->assertDispatched('newsletter-subscribed')
             ->assertSet('submitted', true);
 
         $subscriber = Subscriber::where('email', 'reader@example.test')->firstOrFail();
@@ -141,5 +142,23 @@ class NewsletterTest extends TestCase
     public function test_signup_form_appears_on_home_footer_and_articles(): void
     {
         $this->get(route('home'))->assertSeeLivewire(Signup::class);
+    }
+
+    public function test_signup_modal_appears_on_public_pages(): void
+    {
+        foreach (['home', 'articles.index', 'about', 'contact'] as $name) {
+            $this->get(route($name))
+                ->assertSee('id="newsletter-modal"', false)
+                ->assertSee('Get the Latest Articles')
+                ->assertSee('id="newsletter-email-modal"', false);
+        }
+    }
+
+    public function test_signup_modal_is_left_off_unsubscribe_and_error_pages(): void
+    {
+        $subscriber = Subscriber::factory()->create();
+
+        $this->get(route('newsletter.unsubscribe', $subscriber->unsubscribe_token))->assertDontSee('id="newsletter-modal"', false);
+        $this->get('/missing-page')->assertNotFound()->assertDontSee('id="newsletter-modal"', false);
     }
 }

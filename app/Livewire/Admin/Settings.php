@@ -51,8 +51,13 @@ class Settings extends Component
      */
     public function loadSettings(): void
     {
+        $defaults = [
+            'about_content' => Setting::DEFAULT_ABOUT_CONTENT,
+            'narris_url' => Setting::DEFAULT_NARRIS_URL,
+        ];
+
         foreach (array_keys($this->rules()) as $key) {
-            $this->{$key} = (string) Setting::get($key, '');
+            $this->{$key} = (string) Setting::get($key, $defaults[$key] ?? '');
         }
 
         $this->hasNewerSettings = false;

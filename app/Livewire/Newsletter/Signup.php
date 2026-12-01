@@ -71,6 +71,7 @@ class Signup extends Component
 
         $this->reset('email', 'website');
         $this->submitted = true;
+        $this->dispatch('newsletter-subscribed');
     }
 
     public function render(): View

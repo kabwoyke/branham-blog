@@ -28,6 +28,21 @@ class PublicSiteTest extends TestCase
             ->assertSee(route('articles.show', $latest->slug), false);
     }
 
+    public function test_home_features_only_the_newest_featured_article_followed_by_topics(): void
+    {
+        Category::factory()->create();
+        Article::factory()->featured()->create(['title' => 'Older featured piece', 'published_at' => now()->subWeek()]);
+        Article::factory()->featured()->create(['title' => 'Newest featured piece', 'published_at' => now()->subDay()]);
+
+        $this->get(route('home'))->assertSeeInOrder([
+            'id="featured-heading"',
+            'Newest featured piece',
+            'id="topics-heading"',
+            'id="latest-heading"',
+            'Older featured piece',
+        ], false);
+    }
+
     public function test_home_does_not_list_unpublished_articles(): void
     {
         Article::factory()->draft()->create(['title' => 'Secret draft']);
@@ -108,6 +123,16 @@ class PublicSiteTest extends TestCase
             ->assertSee('mailto:?subject=', false)
             ->assertSee('Copy link')
             ->assertDontSee('Preview:');
+    }
+
+    public function test_linked_featured_image_is_shown_and_used_for_sharing(): void
+    {
+        $article = Article::factory()->create(['featured_image' => 'https://images.example.com/photo.jpg', 'featured_image_alt' => 'A quiet street']);
+
+        $this->get(route('articles.show', $article->slug))
+            ->assertSee('src="https://images.example.com/photo.jpg"', false)
+            ->assertSee('<meta property="og:image" content="https://images.example.com/photo.jpg">', false);
+        $this->get(route('articles.index'))->assertSee('src="https://images.example.com/photo.jpg"', false);
     }
 
     public function test_featured_image_is_shown_with_alt_text(): void
@@ -218,6 +243,18 @@ class PublicSiteTest extends TestCase
             ->assertDontSee('<script>bad()', false);
     }
 
+    public function test_about_page_uses_the_default_text_and_buttons_until_settings_are_saved(): void
+    {
+        Article::factory()->create(['slug' => Article::STORY_SLUG]);
+
+        $this->get(route('about'))->assertSeeInOrder([
+            'I began my Bachelors in civil engineering',
+            'This website is a home for all of it.',
+            'Read my story',
+            'Explore Narris International',
+        ]);
+    }
+
     public function test_about_page_links_to_the_published_story_and_narris_international(): void
     {
         Article::factory()->create(['slug' => Article::STORY_SLUG, 'title' => 'My story']);
@@ -235,6 +272,7 @@ class PublicSiteTest extends TestCase
     public function test_about_page_hides_story_button_until_the_story_is_published(): void
     {
         Article::factory()->draft()->create(['slug' => Article::STORY_SLUG]);
+        Setting::set('narris_url', '');
 
         $this->get(route('about'))
             ->assertOk()
