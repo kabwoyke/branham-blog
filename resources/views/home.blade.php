@@ -32,14 +32,14 @@
 
             <figure class="mx-auto w-full max-w-sm animate-fade-up [animation-delay:200ms] lg:max-w-none">
                 <img
-                    src="{{ asset('images/branham/branham-portrait-600.webp') }}"
-                    srcset="{{ asset('images/branham/branham-portrait-600.webp') }} 600w, {{ asset('images/branham/branham-portrait-1200.webp') }} 1200w"
+                    src="{{ asset('images/branham/branham-cropped-600.webp') }}"
+                    srcset="{{ asset('images/branham/branham-cropped-600.webp') }} 600w, {{ asset('images/branham/branham-cropped-1200.webp') }} 1200w"
                     sizes="(min-width: 1024px) 22rem, (min-width: 640px) 24rem, 100vw"
                     width="600"
-                    height="800"
-                    alt="Branham Samwel standing in front of a large black and white compass mural"
+                    height="1300"
+                    alt="Branham Samwel smiling and giving a thumbs up, wearing a beige puffer jacket and holding a notebook"
                     fetchpriority="high"
-                    class="aspect-[3/4] w-full rounded-3xl object-cover shadow-xl shadow-ink/10"
+                    class="aspect-[3/4] w-full rounded-3xl object-cover object-top shadow-xl shadow-ink/10"
                 >
             </figure>
         </div>

@@ -21,6 +21,7 @@ class PublicSiteTest extends TestCase
 
         $this->get(route('home'))
             ->assertOk()
+            ->assertSee('branham-cropped-600.webp')
             ->assertSeeInOrder(['Featured', 'Featured headline'])
             ->assertSee('Latest headline')
             ->assertSee('Highlighted topic')
@@ -262,7 +263,7 @@ class PublicSiteTest extends TestCase
 
         $this->get(route('about'))
             ->assertOk()
-            ->assertSee('branham-cropped-600.webp')
+            ->assertSee('branham-speaking-600.webp')
             ->assertSee('Read my story')
             ->assertSee(route('articles.show', Article::STORY_SLUG))
             ->assertSee('Explore Narris International')
