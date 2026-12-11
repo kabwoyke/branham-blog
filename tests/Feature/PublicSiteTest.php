@@ -262,7 +262,7 @@ class PublicSiteTest extends TestCase
 
         $this->get(route('about'))
             ->assertOk()
-            ->assertSee('branham-speaking-600.webp')
+            ->assertSee('branham-cropped-600.webp')
             ->assertSee('Read my story')
             ->assertSee(route('articles.show', Article::STORY_SLUG))
             ->assertSee('Explore Narris International')

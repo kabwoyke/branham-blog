@@ -4,13 +4,13 @@
     <section class="mx-auto grid max-w-6xl gap-12 px-4 pt-12 sm:px-6 lg:grid-cols-[20rem_1fr] lg:gap-16">
         <div class="mx-auto w-full max-w-sm self-start lg:max-w-none">
             <img
-                src="{{ asset('images/branham/branham-speaking-600.webp') }}"
-                srcset="{{ asset('images/branham/branham-speaking-600.webp') }} 600w, {{ asset('images/branham/branham-speaking-1200.webp') }} 1200w"
+                src="{{ asset('images/branham/branham-cropped-600.webp') }}"
+                srcset="{{ asset('images/branham/branham-cropped-600.webp') }} 600w, {{ asset('images/branham/branham-cropped-1200.webp') }} 1200w"
                 sizes="(min-width: 1024px) 20rem, (min-width: 640px) 24rem, 100vw"
                 width="600"
-                height="800"
-                alt="Branham Samwel standing at a table on stage in front of a presentation screen"
-                class="aspect-[3/4] w-full rounded-2xl object-cover shadow-lg shadow-ink/10"
+                height="1300"
+                alt="Branham Samwel smiling and giving a thumbs up, wearing a beige puffer jacket and holding a notebook"
+                class="aspect-[3/4] w-full rounded-2xl object-cover object-top shadow-lg shadow-ink/10 lg:aspect-auto lg:h-auto"
             >
         </div>
 
