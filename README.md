@@ -97,7 +97,7 @@ Target: a standard shared or VPS PHP host (PHP 8.4, Nginx or Apache). No contain
    ```
    * * * * * cd /path/to/branham-blog && php artisan schedule:run >> /dev/null 2>&1
    ```
-8. **Queue worker** (required for newsletter sending, which queues one email per subscriber; confirmation and contact emails are sent immediately): run `php artisan queue:work --tries=3 --stop-when-empty` from cron every minute, or keep `php artisan queue:work` alive with Supervisor. Set `QUEUE_CONNECTION=sync` to skip the worker.
+8. **Queue worker** (required for newsletter sending, which queues one email per subscriber; confirmation and contact emails are sent immediately): the scheduler runs `php artisan queue:work --tries=3 --stop-when-empty` every minute, so the scheduler cron above covers it. A Supervisor-managed `php artisan queue:work` also works. Set `QUEUE_CONNECTION=sync` to skip the worker.
 9. **Permissions:** `storage/` and `bootstrap/cache/` must be writable by the web user.
 10. **Backups:** schedule a daily database dump (for example `mysqldump`) and back up `storage/app/public` (uploaded images).
 11. **Before launch:** confirm the phone country code (the contact page needs it for the WhatsApp link), set the LinkedIn URL and About text in the admin settings, and replace the wordmark if a logo is supplied.
@@ -114,4 +114,4 @@ In short:
 2. Extract it in `domains/branhamsamwel.com/` so `branham-blog/` sits beside `public_html/`.
 3. Create `branham-blog/.env` from `.env.hostinger.example` (PHP 8.4, MySQL, SMTP, `PUBLIC_PATH`).
 4. Over SSH: `key:generate`, `migrate`, `db:seed`, `storage:link`, `optimize`.
-5. Add two every-minute cron jobs: `schedule:run` and `queue:work --stop-when-empty`.
+5. Add one every-minute cron job: `schedule:run` (it also sends queued newsletter emails).

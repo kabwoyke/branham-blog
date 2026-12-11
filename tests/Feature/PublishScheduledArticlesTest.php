@@ -31,4 +31,11 @@ class PublishScheduledArticlesTest extends TestCase
 
         $this->assertStringContainsString('articles:publish-scheduled', $commands);
     }
+
+    public function test_scheduler_works_the_queue_so_newsletter_emails_are_delivered(): void
+    {
+        $commands = collect(app(Schedule::class)->events())->pluck('command')->implode(' ');
+
+        $this->assertStringContainsString('queue:work --stop-when-empty', $commands);
+    }
 }

@@ -284,26 +284,20 @@ Then secure the admin password:
 
 ## 8. Add the cron jobs
 
-**Advanced → Cron Jobs.** Add **two** jobs, both set to run **every minute** (`* * * * *`). Replace `uXXXXXXXXX` and the domain with your own:
-
-**Publish scheduled articles**
+**Advanced → Cron Jobs.** Add **one** job set to run **every minute** (`* * * * *`). Replace `uXXXXXXXXX` and the domain with your own:
 
 ```
 /usr/bin/php /home/uXXXXXXXXX/domains/branhamsamwel.com/branham-blog/artisan schedule:run
 ```
 
-**Send queued newsletter emails**
-
-```
-/usr/bin/php /home/uXXXXXXXXX/domains/branhamsamwel.com/branham-blog/artisan queue:work --stop-when-empty --tries=3 --max-time=50
-```
-
 If `php -v` in step 7 was not 8.4, replace `/usr/bin/php` with `/opt/alt/php84/usr/bin/php`.
 
-Why these are needed:
+Why it is needed:
 
-- Articles scheduled for a future time (entered in East Africa Time) are published by the first job within a minute of their time.
-- When the author sends an article to subscribers, the emails are queued and the second job sends them in the background, so the admin page never times out.
+- Articles scheduled for a future time (entered in East Africa Time) are published within a minute of their time.
+- When the author emails an article to subscribers, the emails are queued and this same job sends them in the background, so the admin page never times out. Without it, the article shows **Emailed** in the admin but nothing is delivered.
+
+An older setup may also have a second job running `artisan queue:work`. It is no longer needed, but it does no harm.
 
 ---
 
@@ -409,7 +403,7 @@ tail -n 50 ~/domains/branhamsamwel.com/branham-blog/storage/logs/laravel.log
 | **"419 Page Expired"** when saving or signing in | Site opened over `http://`, or `APP_URL` doesn't match | Use `https://`, check `APP_URL` and that SSL is active, run `php artisan config:cache` |
 | **Emails not arriving** | Wrong SMTP details, or the mailbox send limit was reached | Check `MAIL_*` in `.env`, run `php artisan config:cache`, and look for mail errors in the log |
 | **Subscriber emails land in spam** | SPF, DKIM or DMARC missing, or `MAIL_FROM_ADDRESS` differs from the mailbox you log in with | Fix the records in [4.3](#43-email-account-and-dns-for-subscriber-emails). `MAIL_USERNAME` and `MAIL_FROM_ADDRESS` must both be `newsletter@branhamsamwel.com`. |
-| **Newsletter emails never send** | Queue cron job missing or wrong | Check the second cron job and its PHP path. Running `php artisan queue:work --stop-when-empty` by hand should send waiting emails |
+| **Newsletter emails never send** (article shows *Emailed*, subscribers get nothing) | `schedule:run` cron job missing or wrong, or SMTP settings wrong | Check the cron job and its PHP path. Run `php artisan queue:work --stop-when-empty` by hand to send waiting emails; `php artisan queue:failed` lists emails that failed and why (usually SMTP), and `php artisan queue:retry all` resends them after fixing `.env` |
 | **Scheduled articles don't publish** | Scheduler cron job missing or wrong | Check the first cron job. `php artisan articles:publish-scheduled` publishes due articles immediately |
 | Scheduled time is 3 hours off | Timezone setting | `APP_PUBLISHING_TIMEZONE=Africa/Nairobi` in `.env`, then `php artisan config:cache` |
 | Changes to `.env` have no effect | Config is cached | `php artisan config:cache` |
