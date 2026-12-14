@@ -99,7 +99,7 @@ Target: a standard shared or VPS PHP host (PHP 8.4, Nginx or Apache). No contain
    ```
 8. **Queue worker** (required for newsletter sending, which queues one email per subscriber; confirmation and contact emails are sent immediately): the scheduler runs `php artisan queue:work --tries=3 --stop-when-empty` every minute, so the scheduler cron above covers it. A Supervisor-managed `php artisan queue:work` also works. Set `QUEUE_CONNECTION=sync` to skip the worker.
 9. **Permissions:** `storage/` and `bootstrap/cache/` must be writable by the web user.
-10. **Backups:** schedule a daily database dump (for example `mysqldump`) and back up `storage/app/public` (uploaded images).
+10. **Backups:** the scheduler cron above backs up the database and uploaded images daily to `storage/app/backups` (`spatie/laravel-backup`). It needs `mysqldump` on the server (`sqlite3` for SQLite). Set `BACKUP_ARCHIVE_PASSWORD` to encrypt the archives, run `php artisan backup:run` once to test, and copy archives off the server regularly.
 11. **Before launch:** confirm the phone country code (the contact page needs it for the WhatsApp link), set the LinkedIn URL and About text in the admin settings, and replace the wordmark if a logo is supplied.
 
 Security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and HSTS over HTTPS) are added by `App\Http\Middleware\SecurityHeaders`. Article Markdown is rendered with raw HTML stripped and unsafe links blocked; admin sign-in, contact and newsletter forms are rate limited.

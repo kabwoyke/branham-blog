@@ -227,6 +227,9 @@ MAIL_PASSWORD=your-mailbox-password
 MAIL_FROM_ADDRESS=newsletter@branhamsamwel.com
 MAIL_FROM_NAME="${APP_NAME}"
 
+BACKUP_ARCHIVE_PASSWORD=a-long-random-password
+BACKUP_NOTIFICATION_EMAIL=you@example.com
+
 ADMIN_NAME="Branham Samwel"
 ADMIN_EMAIL=branham@narrisinternational.com
 ADMIN_PASSWORD=a-long-strong-password
@@ -347,7 +350,7 @@ After making and testing changes locally:
    php artisan deploy:package-hostinger
    ```
 
-2. **Back up first** (see [Backups](#11-backups)), at least the database and `branham-blog/storage/app/public`.
+2. **Back up first:** over SSH, run `php artisan backup:run` (see [Backups](#11-backups)).
 3. **Put the site in maintenance mode** over SSH:
 
    ```bash
@@ -373,15 +376,34 @@ After making and testing changes locally:
 
 ## 11. Backups
 
-| What | Where | How |
+The site backs itself up every day, using the cron job from [step 8](#8-add-the-cron-jobs). Times are East Africa Time.
+
+| Time | Command | What it does |
 |---|---|---|
-| Database (articles, settings, subscribers, messages) | MySQL | hPanel → **Backups**, or **Databases → phpMyAdmin → Export** |
-| Uploaded images | `branham-blog/storage/app/public/` | hPanel → **Backups**, or compress the folder in File Manager and download it |
-| Live settings and passwords | `branham-blog/.env` | Download a copy and keep it somewhere private |
+| 01:30 | `backup:clean` | Removes old archives |
+| 02:00 | `backup:run` | Zips the database and uploaded images into `branham-blog/storage/app/backups/branham-blog/` |
+| 08:00 | `backup:monitor` | Emails an alert if the newest backup is over a day old |
 
-Hostinger makes automatic backups (how often depends on the plan). Take a manual backup **before every update**.
+An email is sent only when something is wrong, to `BACKUP_NOTIFICATION_EMAIL`.
 
-**Restoring:** import the `.sql` file in phpMyAdmin, and upload the images back into `branham-blog/storage/app/public/`.
+**Retention:** every backup for 7 days, then progressively fewer (daily, weekly, monthly, yearly), with a 2 GB limit.
+
+**Password:** set `BACKUP_ARCHIVE_PASSWORD` in `.env` to encrypt the archives, which hold subscriber emails and contact messages. Keep a copy of the password off the server: without it a backup cannot be opened.
+
+**After deploying, test it once** over SSH:
+
+```bash
+php artisan backup:run
+php artisan backup:list
+```
+
+If it fails with `mysqldump: command not found`, run `which mysqldump` and set `DB_DUMP_BINARY_PATH` in `.env` to that folder (with a trailing slash), then `php artisan config:cache`.
+
+**Keep a copy off the server.** These archives are on the same hosting account as the site, so losing the account loses both. At least monthly, download the newest zip in File Manager and store it somewhere private. Also keep hPanel → **Backups** turned on, and a private copy of `.env`, which is not in the archive.
+
+**Before every update:** run `php artisan backup:run`.
+
+**Restoring:** open the zip (with the password; 7-Zip handles the encryption), import the `.sql` file from `db-dumps/` in phpMyAdmin, and upload the contents of `public/` into `branham-blog/storage/app/public/`.
 
 ---
 
